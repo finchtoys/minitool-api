@@ -601,7 +601,13 @@ declare module 'finch' {
     readonly platform: AppPlatform;
     /** Finch API User-Agent 字符串。 */
     readonly userAgent: string;
-    /** 用户自定义的助手名称，例如 "帕亚"。未设置时为默认值 "Finch"。 */
+    /**
+     * 当前这次调用的助手身份。Bot 会话里是该 Bot 的名字，普通会话里是用户资料里的
+     * 助手名（例如 "帕亚"），未设置时为默认值 "Finch"。
+     *
+     * 它是「谁在执行」而不是「窗口此刻显示谁」：同一个后台会话无论用户前台切到哪
+     * 个会话，读到的都是它自己的身份。需要写死署名（如 git trailer）时用它。
+     */
     readonly assistantName: string;
   }
 
