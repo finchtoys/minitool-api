@@ -541,6 +541,22 @@ declare module 'finch' {
         /** Re-fetch the visible menu after login or other background state changes. */
         notifyUpdate(): void;
       };
+      /**
+       * 将本小程序在 `manifest.contributes.sessionContainers` 中声明的助理归入指定分类。
+       *
+       * - `categoryName` 为非空名称时：按去首尾空格、大小写不敏感匹配已有分类；**不存在则自动创建**
+       *   并同步加入首页与聊天标签布局，不会因分类不存在而报错或静默丢弃。
+       * - `categoryName` 为 `null`（或空字符串 / 默认分类名）时：将该助理恢复为未分类（默认「助理」分组）。
+       * - `options.icon` / `options.color` 仅在自动新建分类时生效；分类已存在时不覆盖用户自定义外观。
+       * - 自动创建的分类归属用户资产，小程序停用或卸载后不会被删除。
+       */
+      setCategory(
+        containerId: string,
+        categoryName: string | null,
+        options?: SessionContainerSetCategoryOptions,
+      ): Promise<SessionContainerSetCategoryResult>;
+      /** 列出当前所有用户助理分类（只读快照）。 */
+      listCategories(): Promise<readonly SessionContainerCategoryInfo[]>;
     };
 
     /**
@@ -2056,6 +2072,30 @@ declare module 'finch' {
   export interface SessionContainerSettingsMenuProvider {
     getMenu(ctx: SessionContainerSettingsMenuContext): Promise<ComposerActionMenuItem[]>;
     execute(ctx: SessionContainerSettingsMenuContext, itemId: string): Promise<void>;
+  }
+
+  /** 侧边栏助理分类只读快照。 */
+  export interface SessionContainerCategoryInfo {
+    readonly id: string;
+    readonly name: string;
+    readonly icon?: string;
+    readonly color?: string;
+  }
+
+  /** `ctx.sessionContainers.setCategory()` 自动新建分类时的可选外观。 */
+  export interface SessionContainerSetCategoryOptions {
+    /** 仅在自动新建分类时生效；分类已存在时不覆盖用户自定义图标。 */
+    readonly icon?: string;
+    /** 仅在自动新建分类时生效；分类已存在时不覆盖用户自定义配色。 */
+    readonly color?: string;
+  }
+
+  /** `ctx.sessionContainers.setCategory()` 的返回结果。 */
+  export interface SessionContainerSetCategoryResult {
+    /** 最终归属的分类；传入 `null` 恢复未分类时为 `null`。 */
+    readonly category: SessionContainerCategoryInfo | null;
+    /** 本次调用是否自动新建了该分类。 */
+    readonly created: boolean;
   }
 
   /** 统一设置菜单当前渲染的位置。 */
@@ -3918,6 +3958,12 @@ declare module 'finch' {
     readonly title?: LocalizedString;
     /** 可用 `sessionContainers.<id>.description` 提供语言覆盖。 */
     readonly description?: LocalizedString;
+    /**
+     * 建议的侧边栏助理分类名称（支持 LocalizedString，可用 `sessionContainers.<id>.category`
+     * 提供语言覆盖）。小程序启用时若分类不存在会自动创建并归入；用户手动调整过该助理的分类后，
+     * 后续重启不会覆盖用户选择。自动创建的分类属于用户资产，小程序卸载后不会删除。
+     */
+    readonly category?: LocalizedString;
     /**
      * @deprecated 旧版容器级设置菜单入口，只显示在该容器的会话页头部；运行时通过
      * `ctx.sessionContainers.registerSettingsMenu()` 填充。新小工具请改用顶层
