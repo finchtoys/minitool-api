@@ -542,20 +542,20 @@ declare module 'finch' {
         notifyUpdate(): void;
       };
       /**
-       * 将本小程序在 `manifest.contributes.sessionContainers` 中声明的助理归入指定分类。
+       * 将本小程序在 `manifest.contributes.sessionContainers` 中声明的助理分配到指定小队。
        *
-       * - `categoryName` 为非空名称时：按去首尾空格、大小写不敏感匹配已有分类；**不存在则自动创建**
-       *   并同步加入首页与聊天标签布局，不会因分类不存在而报错或静默丢弃。
-       * - `categoryName` 为 `null`（或空字符串 / 默认分类名）时：将该助理恢复为未分类（默认「助理」分组）。
-       * - `options.icon` / `options.color` 仅在自动新建分类时生效；分类已存在时不覆盖用户自定义外观。
-       * - 自动创建的分类归属用户资产，小程序停用或卸载后不会被删除。
+       * - `categoryName` 为非空名称时：去除首尾空格、不区分大小写匹配已有小队；不存在则自动创建，
+       *   并同步加入首页与聊天标签布局。
+       * - `categoryName` 为 `null`（或空字符串 / 默认组名称）时：将助理调回默认「助理」组。
+       * - `options.icon` / `options.color` 仅在自动新建小队时生效，不覆盖已有小队的外观。
+       * - 自动创建的小队属于用户，小程序停用或卸载后仍会保留。
        */
       setCategory(
         containerId: string,
         categoryName: string | null,
         options?: SessionContainerSetCategoryOptions,
       ): Promise<SessionContainerSetCategoryResult>;
-      /** 列出当前所有用户助理分类（只读快照）。 */
+      /** 列出当前所有助理小队（只读快照）。 */
       listCategories(): Promise<readonly SessionContainerCategoryInfo[]>;
     };
 
@@ -2074,7 +2074,7 @@ declare module 'finch' {
     execute(ctx: SessionContainerSettingsMenuContext, itemId: string): Promise<void>;
   }
 
-  /** 侧边栏助理分类只读快照。 */
+  /** 侧边栏助理小队只读快照。 */
   export interface SessionContainerCategoryInfo {
     readonly id: string;
     readonly name: string;
@@ -2082,19 +2082,19 @@ declare module 'finch' {
     readonly color?: string;
   }
 
-  /** `ctx.sessionContainers.setCategory()` 自动新建分类时的可选外观。 */
+  /** `ctx.sessionContainers.setCategory()` 自动新建小队时的可选外观。 */
   export interface SessionContainerSetCategoryOptions {
-    /** 仅在自动新建分类时生效；分类已存在时不覆盖用户自定义图标。 */
+    /** 仅在自动新建小队时生效；不覆盖已有小队的队徽。 */
     readonly icon?: string;
-    /** 仅在自动新建分类时生效；分类已存在时不覆盖用户自定义配色。 */
+    /** 仅在自动新建小队时生效；不覆盖已有小队的配色。 */
     readonly color?: string;
   }
 
   /** `ctx.sessionContainers.setCategory()` 的返回结果。 */
   export interface SessionContainerSetCategoryResult {
-    /** 最终归属的分类；传入 `null` 恢复未分类时为 `null`。 */
+    /** 助理加入的小队；回到默认组时为 `null`。 */
     readonly category: SessionContainerCategoryInfo | null;
-    /** 本次调用是否自动新建了该分类。 */
+    /** 本次调用是否自动新建了该小队。 */
     readonly created: boolean;
   }
 
@@ -3959,9 +3959,9 @@ declare module 'finch' {
     /** 可用 `sessionContainers.<id>.description` 提供语言覆盖。 */
     readonly description?: LocalizedString;
     /**
-     * 建议的侧边栏助理分类名称（支持 LocalizedString，可用 `sessionContainers.<id>.category`
-     * 提供语言覆盖）。小程序启用时若分类不存在会自动创建并归入；用户手动调整过该助理的分类后，
-     * 后续重启不会覆盖用户选择。自动创建的分类属于用户资产，小程序卸载后不会删除。
+     * 建议的侧边栏助理小队名称（支持 LocalizedString，可用 `sessionContainers.<id>.category`
+     * 提供语言覆盖）。小程序启用时若小队不存在会自动创建并分配助理；不会覆盖用户之后的调整。
+     * 自动创建的小队属于用户，小程序卸载后仍会保留。
      */
     readonly category?: LocalizedString;
     /**
