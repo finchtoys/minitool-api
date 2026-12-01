@@ -3408,7 +3408,7 @@ declare module 'finch' {
     readonly cacheReadTokens: number;
     /** 平均生成速度（tokens/s）：流式实时估算、完成后校准，排除工具等待并保留最近读数。 */
     readonly generationTokensPerSecond?: number;
-    /** 首 token 延迟（ms，实测）：本轮第一次等待中生成阶段开始到首个正文/推理增量的耗时；无增量时缺省。 */
+    /** 首 token 延迟（ms）：工作模型请求发出到首个非空正文/推理增量的耗时；本轮取第一次实测，未测到时缺省。 */
     readonly generationFirstTokenMs?: number;
     /** 最近一次真实请求的上下文分类估算；缺省表示无更新，null 表示压缩后明确失效。 */
     readonly contextBreakdown?: AgentContextBreakdown | null;
