@@ -1529,8 +1529,23 @@ declare module 'finch' {
   /** 在调用 progress.report() 前显式请求初始不定进度条。 */
   export type ToolProgressMode = 'indeterminate';
 
-  /** 工具执行期可用的 UI 交互面（表单）。 */
+  export interface ToolDeliveryOptions {
+    /** Stable id for this mini tool's artifact within the current turn. */
+    id: string;
+    /** Card title, written by the mini tool itself. */
+    title: string;
+    /** Optional second line, written by the mini tool itself. */
+    description?: string;
+    /** Optional lowercase file suffix (e.g. `md`, `pdf`), used only for the artwork icon and badge. */
+    fileType?: string;
+    /** JSON opening context for the mini tool's Panel App (max 16 KiB). Use null for no context. */
+    payload: JsonValue;
+  }
+
+  /** 工具执行期可用的 UI 交互面。 */
   export interface ToolUi {
+    /** Save a card for this turn while the tool is active. Does not change the Work Sidebar Delivery row. */
+    deliver?(options: ToolDeliveryOptions): Promise<void>;
     /**
      * 在等候区弹出一个插件自定义表单，用户提交后 resolve 为填写的值。
      * 敏感字段由用户直接输入；返回给模型的内容（如果有）由插件自行决定。
